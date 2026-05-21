@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>AI Task Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #222;
+        }
+
+        h1, h2 {
+            margin-top: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .button-row {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .primary {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .secondary {
+            background-color: #666;
+            color: white;
+        }
+
+        .danger {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .success {
+            background-color: #2e7d32;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f0f0f0;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .message.error {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .message.success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        ul {
+            margin-top: 12px;
+        }
+
+        .muted {
+            color: #666;
+            font-size: 14px;
+        }
+
+        pre {
+            margin: 0;
+            padding: 12px;
+            border-radius: 6px;
+            background-color: #f0f0f0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <h1>AI Task Manager</h1>
+
+        <button class="secondary" onclick="refreshTasks()">
+            Refresh
+        </button>
+    </div>
+
+    <div id="messageBox" class="message"></div>
+
+    <!-- AI Suggest -->
+    <div class="card">
+        <h2>AI Task Suggestion</h2>
+
+        <label for="suggestInput">
+            Enter natural language task
+        </label>
+
+        <textarea
+                id="suggestInput"
+                placeholder="Example: remind me to submit the quarterly report before Friday">
+        </textarea>
+
+        <div class="button-row">
+            <button class="primary" onclick="generateSuggestion()">
+                Generate Suggestion
+            </button>
+        </div>
+
+        <p class="muted">
+            AI suggestions populate the form below. Review before saving.
+        </p>
+    </div>
+
+    <!-- Structured AI Output -->
+    <div class="card">
+        <h2>Structured AI Output</h2>
+
+        <pre id="structuredAiOutput" aria-readonly="true">{}</pre>
+    </div>
+
+    <!-- Task Form -->
+    <div class="card">
+        <h2 id="formTitle">Create Task</h2>
+
+        <form id="taskForm">
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="title">Title</label>
+
+                    <input
+                            type="text"
+                            id="title"
+                            maxlength="200"
+                            required
+                    />
+                </div>
+
+                <div>
+                    <label for="dueDate">Due Date</label>
+
+                    <input
+                            type="date"
+                            id="dueDate"
+                    />
+                </div>
+
+                <div class="full-width">
+                    <label for="description">Description</label>
+
+                    <textarea
+                            id="description"
+                            maxlength="2000">
+                    </textarea>
+                </div>
+
+                <div>
+                    <label for="priority">Priority</label>
+
+                    <select id="priority" required>
+                        <option value="">Select Priority</option>
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="status">Status</label>
+
+                    <select id="status">
+                        <option value="TODO" selected>TODO</option>
+                        <option value="IN_PROGRESS">IN_PROGRESS</option>
+                        <option value="DONE">DONE</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="button-row">
+
+                <button
+                        type="submit"
+                        class="primary"
+                        id="submitButton">
+                    Create Task
+                </button>
+
+                <button
+                        type="button"
+                        class="secondary"
+                        onclick="resetForm()">
+                    Reset
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="card">
+
+        <h2>Task Dashboard</h2>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Due Date</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="taskTableBody">
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Breakdown -->
+    <div class="card">
+
+        <h2>AI Breakdown</h2>
+
+        <div id="breakdownContainer">
+            <p class="muted">
+                Select a task and click Breakdown.
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const API_BASE = "/tasks";
+
+    let editingTaskId = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        loadTasks();
+    });
+
+    document
+        .getElementById("taskForm")
+        .addEventListener("submit", handleSubmit);
+
+    async function handleSubmit(event) {
+
+        event.preventDefault();
+
+        const payload = buildTaskPayload();
+
+        try {
+
+            if (editingTaskId === null) {
+                await createTask(payload);
+            } else {
+                await updateTask(editingTaskId, payload);
+            }
+
+            resetForm();
+
+            await loadTasks();
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    function buildTaskPayload() {
+
+        return {
+            title: document.getElementById("title").value.trim(),
+            description: normalizeEmpty(
+                document.getElementById("description").value
+            ),
+            dueDate: normalizeEmpty(
+                document.getElementById("dueDate").value
+            ),
+            priority: document.getElementById("priority").value,
+            status: document.getElementById("status").value
+        };
+    }
+
+    async function createTask(payload) {
+
+        const response = await fetch(API_BASE, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        await handleResponse(response);
+
+        showSuccess("Task created successfully");
+    }
+
+    async function updateTask(id, payload) {
+
+        const response = await fetch(`${API_BASE}/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        await handleResponse(response);
+
+        showSuccess("Task updated successfully");
+    }
+
+    async function loadTasks() {
+
+        const response = await fetch(API_BASE);
+
+        const tasks = await handleResponse(response);
+
+        renderTasks(tasks);
+    }
+
+    function renderTasks(tasks) {
+
+        const tbody = document.getElementById("taskTableBody");
+
+        tbody.innerHTML = "";
+
+        for (const task of tasks) {
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${task.id}</td>
+                <td>${escapeHtml(task.title)}</td>
+                <td>${task.priority}</td>
+                <td>${task.status}</td>
+                <td>${task.dueDate ?? "-"}</td>
+                <td>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="primary" onclick="editTask(${task.id})">
+                            Edit
+                        </button>
+
+                        <button class="danger" onclick="deleteTask(${task.id})">
+                            Delete
+                        </button>
+
+                        <button class="success" onclick="generateBreakdown(${task.id}, '${escapeQuotes(task.title)}')">
+                            Breakdown
+                        </button>
+                    </div>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        }
+    }
+
+    async function editTask(id) {
+
+        try {
+
+            const response = await fetch(`${API_BASE}/${id}`);
+
+            const task = await handleResponse(response);
+
+            editingTaskId = task.id;
+
+            document.getElementById("title").value = task.title;
+            document.getElementById("description").value = task.description ?? "";
+            document.getElementById("dueDate").value = task.dueDate ?? "";
+            document.getElementById("priority").value = task.priority;
+            document.getElementById("status").value = task.status;
+
+            document.getElementById("submitButton").textContent = "Update Task";
+            document.getElementById("formTitle").textContent = "Edit Task";
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    async function deleteTask(id) {
+
+        const confirmed = confirm("Delete this task?");
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(`${API_BASE}/${id}`, {
+                method: "DELETE"
+            });
+
+            await handleResponse(response);
+
+            await loadTasks();
+
+            showSuccess("Task deleted successfully");
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    async function generateSuggestion() {
+
+        const input = document
+            .getElementById("suggestInput")
+            .value
+            .trim();
+
+        if (!input) {
+            showError("Please enter a task description");
+            return;
+        }
+
+        try {
+
+            const response = await fetch(`${API_BASE}/suggest`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    input
+                })
+            });
+
+            const suggestion = await handleResponse(response);
+
+            populateFormFromSuggestion(suggestion);
+
+            showSuccess("Suggestion applied to form");
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    function populateFormFromSuggestion(suggestion) {
+
+        document.getElementById("title").value =
+            suggestion.title ?? "";
+
+        document.getElementById("description").value =
+            suggestion.description ?? "";
+
+        document.getElementById("dueDate").value =
+            suggestion.dueDate ?? "";
+
+        document.getElementById("priority").value =
+            suggestion.priority ?? "";
+
+        document.getElementById("status").value =
+            suggestion.status ?? "TODO";
+
+        document.getElementById("structuredAiOutput").textContent =
+            JSON.stringify(suggestion, null, 2);
+
+        window.scrollTo({
+            top: 250,
+            behavior: "smooth"
+        });
+    }
+
+    async function generateBreakdown(taskId, taskTitle) {
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE}/${taskId}/breakdown`,
+                {
+                    method: "POST"
+                }
+            );
+
+            const result = await handleResponse(response);
+
+            renderBreakdown(taskTitle, result.subtasks);
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    function renderBreakdown(taskTitle, subtasks) {
+
+        const container =
+            document.getElementById("breakdownContainer");
+
+        let html = `
+            <h3>${escapeHtml(taskTitle)}</h3>
+            <ol>
+        `;
+
+        for (const step of subtasks) {
+            html += `<li>${escapeHtml(step)}</li>`;
+        }
+
+        html += "</ol>";
+
+        container.innerHTML = html;
+    }
+
+    function resetForm() {
+
+        editingTaskId = null;
+
+        document.getElementById("taskForm").reset();
+
+        document.getElementById("status").value = "TODO";
+
+        document.getElementById("submitButton").textContent =
+            "Create Task";
+
+        document.getElementById("formTitle").textContent =
+            "Create Task";
+    }
+
+    async function refreshTasks() {
+
+        clearMessages();
+
+        document.getElementById("breakdownContainer").innerHTML = `
+            <p class="muted">
+                Select a task and click Breakdown.
+            </p>
+        `;
+
+        await loadTasks();
+    }
+
+    async function handleResponse(response) {
+
+        if (response.status === 204) {
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            if (data.fieldErrors && data.fieldErrors.length > 0) {
+
+                const fieldMessages = data.fieldErrors
+                    .map(error =>
+                        `${error.field}: ${error.message}`
+                    )
+                    .join(", ");
+
+                throw new Error(fieldMessages);
+            }
+
+            throw new Error(
+                data.message || "Request failed"
+            );
+        }
+
+        return data;
+    }
+
+    function showError(message) {
+
+        const box =
+            document.getElementById("messageBox");
+
+        box.className = "message error";
+        box.style.display = "block";
+        box.textContent = message;
+    }
+
+    function showSuccess(message) {
+
+        const box =
+            document.getElementById("messageBox");
+
+        box.className = "message success";
+        box.style.display = "block";
+        box.textContent = message;
+    }
+
+    function clearMessages() {
+
+        const box =
+            document.getElementById("messageBox");
+
+        box.style.display = "none";
+        box.textContent = "";
+    }
+
+    function normalizeEmpty(value) {
+
+        if (!value || value.trim() === "") {
+            return null;
+        }
+
+        return value;
+    }
+
+    function escapeHtml(value) {
+
+        return value
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function escapeQuotes(value) {
+
+        return value.replaceAll("'", "\\'");
+    }
+
+</script>
+
+</body>
+</html>
