@@ -2,6 +2,9 @@
 
 A Java 17 + Spring Boot task management application with AI-powered task suggestion and breakdown capabilities.
 
+AI development transcript:
+https://chatgpt.com/share/6a0e915d-e4d0-83ea-8018-c05f20f54a35
+
 This project was built as part of a backend engineering take-home assessment focused on:
 - REST API design
 - Spring Boot architecture
